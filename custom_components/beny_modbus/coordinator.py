@@ -13,9 +13,11 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     DOMAIN, CONF_UNIT, CONF_TRANSPORT, CONF_MAX_CURRENT, CONF_CONTROL, POLL_SECONDS,
+    CONF_MODE, CONF_WINDOWS,
 )
 from .library.protocol import ModbusClient, BenyError
 from .library.device import BenyDevice
+from .schedule import parse_windows, window_state
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,6 +31,13 @@ class BenyCoordinator(DataUpdateCoordinator):
         self.device = BenyDevice(
             self.client, data[CONF_MAX_CURRENT], data[CONF_CONTROL]
         )
+        self.mode = data.get(CONF_MODE, "manual")
+        self.windows = parse_windows(data.get(CONF_WINDOWS, ""))
+        self._schedule_key = None
+        self._schedule_override = None
+        self._schedule_seen = False
+        self._schedule_armed = False
+        self._schedule_attempted = None
         self.last_success = None
         self._cancel_poll = self._cancel_start_check = None
         self._tick_task = None
@@ -74,8 +83,46 @@ class BenyCoordinator(DataUpdateCoordinator):
         self._tick_task = asyncio.current_task()
         try:
             await self.async_refresh()
+            if self.mode == "schedule" and self.device.control_enabled and self.last_update_success:
+                await self._reconcile_schedule()
         finally:
             self._tick_task = None
+
+    async def _reconcile_schedule(self):
+        # Never act on the setup poll; require a later successful snapshot.
+        if not self._schedule_seen:
+            self._schedule_seen = True
+            self._schedule_armed = self.data.connector == 0
+            self._schedule_key = window_state(self.windows, dt_util.as_local(dt_util.utcnow()))[1]
+            return
+        now = dt_util.as_local(dt_util.utcnow())
+        active, key = window_state(self.windows, now)
+        if key != self._schedule_key:
+            self._schedule_key = key
+            self._schedule_override = None
+            self._schedule_attempted = None
+            self._schedule_armed = True
+        snapshot = self.data
+        if snapshot.connector == 0:
+            self._schedule_armed = True
+        if snapshot.faults:
+            return
+        connected = snapshot.connector in (1, 2, 3)
+        target = (active and connected) if self._schedule_override is None else self._schedule_override
+        if not connected:
+            target = False
+        if target and not self._schedule_armed:
+            return
+        if target == snapshot.enabled:
+            return
+        attempt = (key, target, connected)
+        if attempt == self._schedule_attempted:
+            return  # Do not repeat an uncertain START/STOP on every poll.
+        self._schedule_attempted = attempt
+        try:
+            await self.command("start" if target else "stop", scheduled=True)
+        except (HomeAssistantError, BenyError) as err:
+            _LOGGER.warning("BENY schedule action failed: %s", err)
 
     def cancel_start_check(self):
         self._check_generation += 1
@@ -106,12 +153,16 @@ class BenyCoordinator(DataUpdateCoordinator):
                 "nepřipojené nebo čekat podle vlastního plánu. Další start nebyl odeslán."
             )
 
-    async def command(self, name, value=None):
+    async def command(self, name, value=None, scheduled=False):
         async with self._command_lock:
             if self._closed:
                 raise HomeAssistantError("Integrace se vypíná.")
             if name == "stop":
                 self.cancel_start_check()
+            if not scheduled and name in ("start", "stop") and self.mode == "schedule":
+                # Override lasts until the next window start or end.
+                self._schedule_override = name == "start"
+                self._schedule_attempted = None
             try:
                 if name == "start":
                     changed = await self.device.start()

@@ -48,12 +48,28 @@
           "unit_id": "BENY default: 1. Use the charger address if it was changed. This is the RS485 device address, not the gateway IP.",
           "transport": "Choose Modbus TCP for a gateway set to Modbus TCP to RTU. Choose Modbus RTU over TCP only for transparent forwarding of RTU frames with CRC."
         }
+      },
+      "init": {
+        "title": "BENY options",
+        "data": {
+          "charging_mode": "Charging mode",
+          "charging_windows": "Charging windows",
+          "max_current": "Integration current ceiling (A)",
+          "control_enabled": "Enable controls"
+        },
+        "data_description": {
+          "charging_windows": "One HH:MM-HH:MM window per line, using Home Assistant local time. Empty in manual mode.",
+          "charging_mode": "Manual or schedule; changing mode does not issue START.",
+          "max_current": "Maximum for integration commands.",
+          "control_enabled": "Disabling also stops schedule control."
+        }
       }
     },
     "error": {
       "cannot_connect": "Communication validation failed. Detail: {error}",
       "unsupported_device": "The charger returned an unsupported identity. Detail: {error}",
-      "already_configured": "This charger is already configured."
+      "already_configured": "This charger is already configured.",
+      "invalid_schedule": "Check window times (HH:MM-HH:MM), overlaps and enabled controls."
     },
     "abort": {
       "already_configured": "This charger is already configured.",
@@ -67,13 +83,20 @@
         "description": "The default current ceiling is 6 A. Increase only to the verified installation limit, at most 32 A. This ceiling limits commands from this integration; it does not change the permanent charger limit or app control. Setup does not start charging.",
         "data": {
           "max_current": "Integration current ceiling (A)",
-          "control_enabled": "Enable manual control"
+          "control_enabled": "Enable manual control",
+          "charging_mode": "Charging mode",
+          "charging_windows": "Daily charging windows"
         },
         "data_description": {
           "max_current": "Default: 6 A. Set a verified limit for the installation, at most 32 A. This restricts commands from this integration; it does not provide dynamic load balancing.",
-          "control_enabled": "Enable the charging switch and current setting. Disable for monitoring only. Enabling this option does not start charging."
+          "control_enabled": "Enable the charging switch and current setting. Disable for monitoring only. Enabling this option does not start charging.",
+          "charging_mode": "Manual uses the existing switch. Schedule controls charging within the selected times.",
+          "charging_windows": "One interval per line, e.g. 22:00-06:00. Daily in the HA local time zone."
         }
       }
+    },
+    "error": {
+      "invalid_schedule": "Enter valid non-overlapping windows and enable controls."
     }
   },
   "entity": {

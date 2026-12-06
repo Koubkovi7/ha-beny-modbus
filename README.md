@@ -7,8 +7,8 @@ RS485-to-Ethernet gateway. Designed around the BCP-AT2N-L and BENY RS485 Modbus
 protocol v3.8. No BENY DLB box is required. This is an independent community
 integration, not an official BENY product.
 
-**Version 0.1.6 — initial hardware validation pending.** The protocol/control
-suite has 104 simulated tests. This does not validate installation in Home
+**Version 0.1.7 — initial hardware validation pending.** The protocol/control
+suite has 106 simulated tests. This does not validate installation in Home
 Assistant or communication with a physical charger. Requires Home Assistant
 Core 2026.10.0 or newer; no additional Python packages.
 
@@ -106,6 +106,20 @@ The earlier contactor-clicking cause was not confirmed by measurement. These
 measures prevent repeated software START commands, not every possible cause.
 This release has no tariff automation or dynamic load balancing. The charger
 watchdog is read only: stopping on loss of HA is not guaranteed or hardware tested.
+
+## Local charging schedule
+
+Under the BENY Modbus integration options, select **Manual** (default) or
+**Schedule**. Enter any number of daily local-time windows, one per line,
+for example `22:00-10:00`. Overnight windows are supported. In schedule
+mode, a connected vehicle is authorized in an active window and charging
+authorization is stopped outside it. Switching charging off pauses until the
+next window boundary; turning it on overrides the schedule until then.
+Restarting HA with a connected car does not send an automatic START until
+the next boundary or a new connection. Failed polling, faults and uncertain
+commands never cause repeated automatic START/STOP on each poll.
+Use Z-BOX for Plug & Play mode; its Modbus register is not verified.
+Set the integration to Manual before enabling Plug & Play in Z-BOX.
 
 ## Total estimated power
 

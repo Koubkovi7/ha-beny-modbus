@@ -48,12 +48,28 @@
           "unit_id": "Výchozí adresa BENY: 1. Pokud jste ji změnili, zadejte nastavenou adresu wallboxu na RS485. Nejde o IP adresu převodníku.",
           "transport": "Modbus TCP zvolte pro převodník nastavený na Modbus TCP to RTU. Modbus RTU over TCP zvolte jen pro transparentní přenos RTU rámců s CRC."
         }
+      },
+      "init": {
+        "title": "Nastavení BENY",
+        "data": {
+          "charging_mode": "Režim nabíjení",
+          "charging_windows": "Časová okna",
+          "max_current": "Horní limit proudu (A)",
+          "control_enabled": "Povolit ovládání"
+        },
+        "data_description": {
+          "charging_windows": "Jedno okno na řádek, například 22:00-10:00. Čas podle Home Assistantu. Prázdné při ručním režimu.",
+          "charging_mode": "Ručně nebo podle harmonogramu; změna režimu nevydá START.",
+          "max_current": "Strop pro příkazy z integrace.",
+          "control_enabled": "Vypnutí znemožní ruční ovládání i harmonogram."
+        }
       }
     },
     "error": {
       "cannot_connect": "Ověření komunikace selhalo. Detail: {error}",
       "unsupported_device": "Wallbox vrátil nepodporovanou identifikaci. Detail: {error}",
-      "already_configured": "Tento wallbox je už nakonfigurován."
+      "already_configured": "Tento wallbox je už nakonfigurován.",
+      "invalid_schedule": "Zkontrolujte okna (HH:MM-HH:MM), překryvy a povolení ovládání."
     },
     "abort": {
       "already_configured": "Tento wallbox je už nakonfigurován.",
@@ -67,13 +83,20 @@
         "description": "Výchozí horní limit je 6 A. Zvyšte jej pouze na ověřený limit instalace, nejvýše 32 A. Tento strop omezuje příkazy této integrace; nemění trvalý limit wallboxu ani řízení z aplikace. Při přidání se nabíjení nespouští.",
         "data": {
           "max_current": "Horní limit integrace (A)",
-          "control_enabled": "Povolit ruční ovládání"
+          "control_enabled": "Povolit ruční ovládání",
+          "charging_mode": "Režim nabíjení",
+          "charging_windows": "Denní časová okna"
         },
         "data_description": {
           "max_current": "Výchozí hodnota: 6 A. Nastavte ověřený limit instalace, nejvýše 32 A. Omezuje příkazy této integrace; neprovádí dynamické řízení zatížení domu.",
-          "control_enabled": "Zpřístupní přepínač nabíjení a nastavení proudu. Vypněte pro pouhé sledování hodnot. Samotné povolení této volby nabíjení nespustí."
+          "control_enabled": "Zpřístupní přepínač nabíjení a nastavení proudu. Vypněte pro pouhé sledování hodnot. Samotné povolení této volby nabíjení nespustí.",
+          "charging_mode": "Ruční režim ovládá stávající přepínač. Harmonogram spíná jen ve zvolených hodinách.",
+          "charging_windows": "Jeden interval na řádek, např. 22:00-06:00. Časy platí denně v místním časovém pásmu HA."
         }
       }
+    },
+    "error": {
+      "invalid_schedule": "Zadejte platné nepřekrývající se intervaly a povolte ovládání."
     }
   },
   "entity": {

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.7 - 2026-12-06
+
+- Add local-time daily charging windows in integration options with manual and
+  scheduled modes. Default remains manual; switching modes does not issue START.
+- In schedule mode, authorize connected vehicles within a window and stop
+  charging outside windows. Manual switch operations override until the next
+  boundary. Prevent repeated automatic commands on a failed or uncertain read.
+- Do not automatically start an already connected car on HA restart; await a
+  schedule boundary or a fresh connection. Plug & Play stays in Z-BOX.
+- Test midnight transitions, boundaries and invalid or overlapping windows.
+
 ## 0.1.6 - 2026-11-23
 
 - Add an enabled-by-default Estimated power sensor (Czech: Příkon (odhad)).

@@ -6,7 +6,7 @@ Vlastní integrace pro jednozásuvkové wallboxy BENY Smart BCP-...-L přes
 převodník RS485–Ethernet, navržená pro BCP-AT2N-L podle protokolu BENY v3.8.
 DLB box není potřeba. Nejde o oficiální produkt BENY.
 
-**Verze 0.1.6.** K dispozici je 104 simulačních testů protokolu a ovládání.
+**Verze 0.1.7.** K dispozici je 106 simulačních testů protokolu a ovládání.
 Instalace v běžícím HA a komunikace se skutečným wallboxem ještě vyžadují
 ověření. Určeno pro Home Assistant Core 2026.10.0 a novější.
 
@@ -96,6 +96,24 @@ DLB. Timeout wallboxu se pouze čte; zastavení při výpadku HA není garantova
 Ověřte cache a autonomní čtení převodníku: mohou vracet staré hodnoty nebo
 udržovat komunikaci s wallboxem i po výpadku HA. BENY DLB box nepřipojujte
 současně ke stejné řídicí lince RS485.
+
+## Řízení nabíjení podle času
+
+V **Nastavení → Zařízení a služby → BENY Modbus → Konfigurovat** zvolte
+**Ručně** (výchozí chování) nebo **Harmonogram**. Okna zapisujte po jednom na
+řádek jako `22:00-10:00`; můžete přidávat další bez pevného počtu a okno může
+přecházet přes půlnoc. Časy odpovídají místnímu času Home Assistantu.
+Změna nastavení vyžaduje opětovné načtení integrace.
+
+V harmonogramu integrace povolí nabíjení po připojení auta v okně a na jeho
+konci jej vypne. Ruční vypnutí přepínače vytvoří pauzu do další hranice
+okna; ruční zapnutí povolí nabíjení i mimo okno do další hranice.
+Po restartu HA se nabíjení automaticky znovu nespustí, je-li auto již připojené;
+počká na následující hranici nebo nové odpojení/připojení.
+Při výpadku čtení ani při poruše se automatické příkazy neposílají.
+Při nejasném výsledku příkazu jej integrace v témže okně neopakuje.
+Přepnutí Plug & Play provádějte v Z-BOXu: protokol neposkytuje ověřené
+čtení/zápis tohoto režimu. Při Plug & Play nastavte v integraci Ručně.
 
 ## Celkový příkon
 
