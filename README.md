@@ -7,7 +7,7 @@ RS485-to-Ethernet gateway. Designed around the BCP-AT2N-L and BENY RS485 Modbus
 protocol v3.8. No BENY DLB box is required. This is an independent community
 integration, not an official BENY product.
 
-**Version 0.1.7 — initial hardware validation pending.** The protocol/control
+**Version 0.1.8 — initial hardware validation pending.** The protocol/control
 suite has 106 simulated tests. This does not validate installation in Home
 Assistant or communication with a physical charger. Requires Home Assistant
 Core 2026.10.0 or newer; no additional Python packages.
@@ -226,3 +226,13 @@ For runtime failures, enable integration debug logging, reproduce the failure,
 then disable logging to download the log. This is diagnostic instrumentation,
 not a confirmed fix for connection failures. Review logs before sharing them;
 they include the values read from device registers.
+
+### Device controls for schedule (0.1.8)
+
+Use the device's configuration entities **Charging mode** (Manual / Schedule)
+and **Charging windows**. Separate daily windows with commas, e.g.
+`22:00-06:00,10:00-11:00`. Set the windows before selecting Schedule.
+Changes persist across restarts without reconnecting to Modbus. The
+**Charging window active** binary sensor shows whether the local daily
+window is currently active in Schedule mode. HA text entities hold at most
+255 characters; longer lists remain configurable in the integration options.

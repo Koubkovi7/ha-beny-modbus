@@ -6,7 +6,7 @@ Vlastní integrace pro jednozásuvkové wallboxy BENY Smart BCP-...-L přes
 převodník RS485–Ethernet, navržená pro BCP-AT2N-L podle protokolu BENY v3.8.
 DLB box není potřeba. Nejde o oficiální produkt BENY.
 
-**Verze 0.1.7.** K dispozici je 106 simulačních testů protokolu a ovládání.
+**Verze 0.1.8.** K dispozici je 106 simulačních testů protokolu a ovládání.
 Instalace v běžícím HA a komunikace se skutečným wallboxem ještě vyžadují
 ověření. Určeno pro Home Assistant Core 2026.10.0 a novější.
 
@@ -198,3 +198,17 @@ detail z formuláře; pro výpadky za běhu zapněte ladicí logování integrac
 zopakujte problém a logování vypněte, aby HA nabídl stažení logu.
 Jde o rozšíření diagnostiky, nikoli potvrzenou opravu výpadků. Před sdílením
 log zkontrolujte; obsahuje i hodnoty přečtených registrů.
+
+### Ovládání harmonogramu na stránce zařízení (0.1.8)
+
+Na stránce zařízení BENY jsou mezi konfigurací entity **Režim nabíjení**
+(Ručně / Harmonogram) a **Časová okna nabíjení**. Intervaly zapisujte do
+textové entity oddělené čárkami, například `22:00-06:00,10:00-11:00`.
+Po uložení se změna projeví bez restartu a přetrvá restart HA. Nejdříve
+vyplňte okna a potom přepněte na Harmonogram. Je možné zadat více oken,
+textová entita HA však omezuje délku na 255 znaků; pro delší seznam zůstává
+k dispozici formulář Konfigurovat (po jeho použití se integrace znovu načte).
+Senzor **Aktivní časové okno** ukazuje, zda právě nastal povolený interval
+v režimu Harmonogram. Při změně režimu nebo intervalů se pro bezpečnost
+nově vyhodnotí stav konektoru; nabíjení, které už běží, se samotnou změnou
+režimu ihned nevypíná.

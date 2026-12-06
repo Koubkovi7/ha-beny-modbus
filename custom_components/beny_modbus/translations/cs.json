@@ -119,6 +119,9 @@
       },
       "fault": {
         "name": "Porucha"
+      },
+      "schedule_active": {
+        "name": "Aktivní časové okno"
       }
     },
     "sensor": {
@@ -166,6 +169,20 @@
       },
       "estimated_power": {
         "name": "Příkon (odhad)"
+      }
+    },
+    "select": {
+      "charging_mode": {
+        "name": "Režim nabíjení",
+        "state": {
+          "manual": "Ručně",
+          "schedule": "Harmonogram"
+        }
+      }
+    },
+    "text": {
+      "charging_windows": {
+        "name": "Časová okna nabíjení"
       }
     }
   }

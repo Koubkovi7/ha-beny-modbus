@@ -124,6 +124,38 @@ class BenyCoordinator(DataUpdateCoordinator):
         except (HomeAssistantError, BenyError) as err:
             _LOGGER.warning("BENY schedule action failed: %s", err)
 
+    async def set_schedule(self, *, mode=None, windows_text=None):
+        """Apply and persist device controls without reloading the Modbus connection."""
+        async with self._command_lock:
+            if self._closed:
+                raise HomeAssistantError("Integrace se vypíná.")
+            next_mode = self.mode if mode is None else mode
+            next_text = (self.entry.options.get(CONF_WINDOWS,
+                         self.entry.data.get(CONF_WINDOWS, ""))
+                         if windows_text is None else windows_text)
+            if next_mode not in ("manual", "schedule"):
+                raise HomeAssistantError("Neznámý režim nabíjení.")
+            try:
+                next_windows = parse_windows(next_text)
+            except ValueError as err:
+                raise HomeAssistantError(f"Neplatná časová okna: {err}") from err
+            if len(next_text) > 255:
+                raise HomeAssistantError("Seznam intervalů je příliš dlouhý (max. 255 znaků).")
+            if next_mode == "schedule" and not next_windows:
+                raise HomeAssistantError("Nejprve zadejte alespoň jeden časový interval.")
+            if next_mode == "schedule" and not self.device.control_enabled:
+                raise HomeAssistantError("Nejprve povolte ovládání integrací.")
+            if next_mode == self.mode and next_windows == self.windows:
+                return
+            self.mode, self.windows = next_mode, next_windows
+            self._schedule_seen = False
+            self._schedule_key = self._schedule_override = self._schedule_attempted = None
+            self._schedule_armed = False
+            options = {**self.entry.options, CONF_MODE: next_mode,
+                       CONF_WINDOWS: next_text}
+            self.hass.config_entries.async_update_entry(self.entry, options=options)
+            self.async_update_listeners()
+
     def cancel_start_check(self):
         self._check_generation += 1
         if self._cancel_start_check:

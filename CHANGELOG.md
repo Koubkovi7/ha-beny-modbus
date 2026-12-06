@@ -1,3 +1,8 @@
+## 0.1.8
+
+- Expose charging mode, editable daily windows and active-window state on the device page.
+- Save changes without reconnecting to the wallbox; preserve 0.1.7 options and manual override behavior.
+
 # Changelog
 
 ## 0.1.7 - 2026-12-06

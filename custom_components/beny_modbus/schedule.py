@@ -5,7 +5,7 @@ from datetime import timedelta
 def parse_windows(value):
     """Parse one HH:MM-HH:MM window per line; reject overlapping/empty ranges."""
     windows = []
-    for line in value.splitlines():
+    for line in value.replace(",", "\n").splitlines():
         line = line.strip()
         if not line:
             continue

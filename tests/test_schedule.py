@@ -21,6 +21,10 @@ class ScheduleTests(unittest.TestCase):
         self.assertNotEqual(at(7, 11)[1], at(7, 12)[1])
         self.assertEqual(at(7, 12)[1], at(7, 12, 59)[1])
 
+    def test_comma_separated_entity_input(self):
+        self.assertEqual(parse_windows("22:00-06:00,10:00-11:00"),
+                         parse_windows("22:00-06:00\n10:00-11:00"))
+
     def test_reject_ambiguous_intervals(self):
         for raw in ("10:00-10:00", "24:00-10:00", "10:00-11:00\n10:30-12:00",
                     "22:00-03:00\n02:00-04:00", "10:00", "9:00-10:00"):

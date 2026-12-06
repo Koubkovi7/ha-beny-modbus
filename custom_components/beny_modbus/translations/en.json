@@ -119,6 +119,9 @@
       },
       "fault": {
         "name": "Fault"
+      },
+      "schedule_active": {
+        "name": "Charging window active"
       }
     },
     "sensor": {
@@ -166,6 +169,20 @@
       },
       "estimated_power": {
         "name": "Estimated power"
+      }
+    },
+    "select": {
+      "charging_mode": {
+        "name": "Charging mode",
+        "state": {
+          "manual": "Manual",
+          "schedule": "Schedule"
+        }
+      }
+    },
+    "text": {
+      "charging_windows": {
+        "name": "Charging windows"
       }
     }
   }
